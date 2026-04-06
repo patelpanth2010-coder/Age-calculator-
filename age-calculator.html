@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Age Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #fdf6ee;
+    --card: #fffdf9;
+    --ink: #1a1209;
+    --muted: #7a6a52;
+    --accent: #c0622a;
+    --accent2: #e8a96a;
+    --border: #e8ddd0;
+    --stat-bg: #f5ece0;
+    --shadow: 0 8px 40px rgba(100,60,20,0.13);
+    --fun-bg: #fff8f0;
+  }
+  .dark {
+    --bg: #141009;
+    --card: #1e160c;
+    --ink: #f5ead8;
+    --muted: #a08c6e;
+    --accent: #e07d40;
+    --accent2: #c8874a;
+    --border: #2e2010;
+    --stat-bg: #281c0e;
+    --shadow: 0 8px 48px rgba(0,0,0,0.55);
+    --fun-bg: #1a1208;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    transition: background .35s;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Decorative background rings */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 50% at 80% 10%, rgba(192,98,42,.10) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 10% 90%, rgba(232,169,106,.09) 0%, transparent 55%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 540px;
+  }
+
+  /* Dark toggle */
+  .toggle-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 1.2rem;
+  }
+  .dark-toggle {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: .82rem;
+    font-weight: 500;
+    letter-spacing: .03em;
+    user-select: none;
+    transition: color .2s;
+  }
+  .dark-toggle:hover { color: var(--accent); }
+  .toggle-track {
+    width: 38px; height: 20px;
+    background: var(--border);
+    border-radius: 20px;
+    position: relative;
+    transition: background .3s;
+  }
+  .dark .toggle-track { background: var(--accent); }
+  .toggle-thumb {
+    width: 14px; height: 14px;
+    background: #fff;
+    border-radius: 50%;
+    position: absolute;
+    top: 3px; left: 3px;
+    transition: transform .3s, background .3s;
+    box-shadow: 0 1px 4px rgba(0,0,0,.25);
+  }
+  .dark .toggle-thumb { transform: translateX(18px); }
+
+  /* Card */
+  .card {
+    background: var(--card);
+    border-radius: 24px;
+    padding: 2.5rem 2.2rem 2rem;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    transition: background .35s, border-color .35s, box-shadow .35s;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .header .icon-ring {
+    width: 60px; height: 60px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.7rem;
+    margin: 0 auto 1rem;
+    box-shadow: 0 4px 18px rgba(192,98,42,.3);
+    animation: pulse 3s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { transform: scale(1); box-shadow: 0 4px 18px rgba(192,98,42,.3); }
+    50% { transform: scale(1.06); box-shadow: 0 6px 26px rgba(192,98,42,.45); }
+  }
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--ink);
+    letter-spacing: -.02em;
+    line-height: 1.1;
+    transition: color .35s;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: .88rem;
+    margin-top: .35rem;
+    font-weight: 400;
+  }
+
+  /* Input section */
+  .input-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 1.4rem;
+  }
+  label {
+    display: block;
+    font-size: .82rem;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    margin-bottom: .45rem;
+  }
+  input[type="date"] {
+    width: 100%;
+    padding: .85rem 1.1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--ink);
+    background: var(--stat-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    outline: none;
+    transition: border-color .2s, background .35s, color .35s;
+    cursor: pointer;
+    -webkit-appearance: none;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    opacity: .5;
+    cursor: pointer;
+    filter: var(--cal-filter, none);
+  }
+  .dark input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); }
+  input[type="date"]:focus { border-color: var(--accent); background: var(--card); }
+
+  .error-msg {
+    color: #d94040;
+    font-size: .82rem;
+    font-weight: 500;
+    display: none;
+    margin-top: -.5rem;
+    padding-left: .2rem;
+  }
+  .error-msg.show { display: block; animation: shake .3s ease; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    gap: .8rem;
+  }
+  .btn {
+    flex: 1;
+    padding: .85rem 1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .95rem;
+    font-weight: 600;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .2s, background .2s, opacity .2s;
+    letter-spacing: .01em;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(192,98,42,.35);
+  }
+  .btn-primary:hover { box-shadow: 0 6px 22px rgba(192,98,42,.50); transform: translateY(-1px); }
+  .btn-secondary {
+    background: var(--stat-bg);
+    color: var(--muted);
+    border: 1.5px solid var(--border);
+  }
+  .btn-secondary:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* Results */
+  .results {
+    margin-top: 1.6rem;
+    opacity: 0;
+    transform: translateY(16px);
+    pointer-events: none;
+    transition: opacity .45s ease, transform .45s ease;
+  }
+  .results.visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .section-label {
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: .85rem;
+  }
+
+  /* Age display */
+  .age-display {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: .7rem;
+    margin-bottom: 1.2rem;
+  }
+  .age-unit {
+    background: var(--stat-bg);
+    border-radius: 14px;
+    padding: 1.1rem .8rem .9rem;
+    text-align: center;
+    border: 1px solid var(--border);
+    transition: background .35s, border-color .35s;
+    position: relative;
+    overflow: hidden;
+  }
+  .age-unit::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(192,98,42,.06), transparent);
+    border-radius: 14px;
+  }
+  .age-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: var(--accent);
+    line-height: 1;
+    display: block;
+    position: relative;
+    z-index: 1;
+  }
+  .age-label {
+    font-size: .74rem;
+    color: var(--muted);
+    font-weight: 500;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    margin-top: .3rem;
+    display: block;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Stats grid */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .7rem;
+    margin-bottom: 1.2rem;
+  }
+  .stat-card {
+    background: var(--stat-bg);
+    border-radius: 14px;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--border);
+    transition: background .35s, border-color .35s;
+    display: flex;
+    align-items: flex-start;
+    gap: .7rem;
+  }
+  .stat-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: .05rem; }
+  .stat-info {}
+  .stat-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.1;
+    transition: color .35s;
+  }
+  .stat-desc { font-size: .76rem; color: var(--muted); margin-top: .18rem; font-weight: 400; }
+
+  /* Fun facts */
+  .fun-facts {
+    background: var(--fun-bg);
+    border-radius: 14px;
+    padding: 1.1rem 1.2rem;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: .55rem;
+    transition: background .35s, border-color .35s;
+  }
+  .fun-fact {
+    display: flex;
+    align-items: flex-start;
+    gap: .6rem;
+    font-size: .85rem;
+    color: var(--ink);
+    font-weight: 400;
+    line-height: 1.4;
+    transition: color .35s;
+  }
+  .fun-fact .fi { flex-shrink: 0; font-size: 1rem; margin-top: .05rem; }
+  .fun-fact strong { color: var(--accent); font-weight: 600; }
+
+  /* Birthday countdown banner */
+  .bday-banner {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #fff;
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    margin-bottom: 1.2rem;
+    font-size: .9rem;
+    font-weight: 500;
+    box-shadow: 0 4px 16px rgba(192,98,42,.3);
+  }
+  .bday-banner .bday-icon { font-size: 1.6rem; flex-shrink: 0; }
+  .bday-banner .bday-text strong { font-size: 1.1rem; display: block; font-family: 'Playfair Display', serif; font-weight: 700; letter-spacing: -.01em; }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 1.2rem 0;
+    transition: background .35s;
+  }
+
+  @media (max-width: 420px) {
+    .card { padding: 1.8rem 1.3rem 1.5rem; }
+    h1 { font-size: 1.65rem; }
+    .age-val { font-size: 1.8rem; }
+    .stats-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Number counter animation */
+  .count-up {
+    animation: countIn .5s ease forwards;
+  }
+  @keyframes countIn {
+    from { opacity: 0; transform: scale(.85) translateY(6px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="toggle-row">
+    <div class="dark-toggle" onclick="toggleDark()" role="button" tabindex="0" aria-label="Toggle dark mode">
+      <span id="toggle-label">Dark mode</span>
+      <div class="toggle-track"><div class="toggle-thumb"></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="header">
+      <div class="icon-ring">🎂</div>
+      <h1>Age Calculator</h1>
+      <p class="subtitle">Discover exactly how much time you've lived</p>
+    </div>
+
+    <div class="input-section">
+      <div>
+        <label for="dob">Date of Birth</label>
+        <input type="date" id="dob" max="" />
+        <p class="error-msg" id="err-msg">Please enter a valid date of birth.</p>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="calculate()">Calculate Age</button>
+      <button class="btn btn-secondary" onclick="resetAll()">Reset</button>
+    </div>
+
+    <div class="results" id="results">
+      <div class="divider"></div>
+
+      <p class="section-label">Your Exact Age</p>
+      <div class="age-display">
+        <div class="age-unit">
+          <span class="age-val" id="r-years">0</span>
+          <span class="age-label">Years</span>
+        </div>
+        <div class="age-unit">
+          <span class="age-val" id="r-months">0</span>
+          <span class="age-label">Months</span>
+        </div>
+        <div class="age-unit">
+          <span class="age-val" id="r-days">0</span>
+          <span class="age-label">Days</span>
+        </div>
+      </div>
+
+      <div id="bday-banner" class="bday-banner" style="display:none">
+        <span class="bday-icon">🎉</span>
+        <div class="bday-text">
+          <strong id="bday-strong"></strong>
+          <span id="bday-sub"></span>
+        </div>
+      </div>
+
+      <p class="section-label">Lifetime Stats</p>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-icon">📅</span>
+          <div class="stat-info">
+            <div class="stat-val" id="r-total-days">—</div>
+            <div class="stat-desc">Total days lived</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">🗓️</span>
+          <div class="stat-info">
+            <div class="stat-val" id="r-total-months">—</div>
+            <div class="stat-desc">Total months lived</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">⏰</span>
+          <div class="stat-info">
+            <div class="stat-val" id="r-hours">—</div>
+            <div class="stat-desc">Total hours lived</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">🎈</span>
+          <div class="stat-info">
+            <div class="stat-val" id="r-next-bday">—</div>
+            <div class="stat-desc">Days to next birthday</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="section-label">Fun Facts</p>
+      <div class="fun-facts" id="fun-facts"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Set max date to today
+  const todayStr = new Date().toISOString().split('T')[0];
+  document.getElementById('dob').setAttribute('max', todayStr);
+
+  let dark = false;
+
+  function toggleDark() {
+    dark = !dark;
+    document.body.classList.toggle('dark', dark);
+    document.getElementById('toggle-label').textContent = dark ? 'Light mode' : 'Dark mode';
+  }
+
+  function fmt(n) {
+    return n.toLocaleString();
+  }
+
+  function calculate() {
+    const dobInput = document.getElementById('dob').value;
+    const errMsg = document.getElementById('err-msg');
+
+    if (!dobInput) {
+      errMsg.textContent = 'Please select your date of birth.';
+      errMsg.classList.add('show');
+      hideResults();
+      return;
+    }
+
+    const dob = new Date(dobInput + 'T00:00:00');
+    const today = new Date();
+    today.setHours(0,0,0,0);
+
+    if (dob >= today) {
+      errMsg.textContent = 'Date of birth cannot be today or in the future.';
+      errMsg.classList.add('show');
+      hideResults();
+      return;
+    }
+
+    errMsg.classList.remove('show');
+
+    // Exact age: years, months, days
+    let y = today.getFullYear() - dob.getFullYear();
+    let m = today.getMonth() - dob.getMonth();
+    let d = today.getDate() - dob.getDate();
+
+    if (d < 0) {
+      m--;
+      const prev = new Date(today.getFullYear(), today.getMonth(), 0);
+      d += prev.getDate();
+    }
+    if (m < 0) { y--; m += 12; }
+
+    // Total days
+    const msPerDay = 86400000;
+    const totalDays = Math.floor((today - dob) / msPerDay);
+    const totalMonths = y * 12 + m;
+    const totalHours = totalDays * 24;
+    const totalWeeks = Math.floor(totalDays / 7);
+    const totalMinutes = totalHours * 60;
+
+    // Next birthday
+    let nextBday = new Date(today.getFullYear(), dob.getMonth(), dob.getDate());
+    if (nextBday <= today) nextBday.setFullYear(today.getFullYear() + 1);
+    const daysToNext = Math.round((nextBday - today) / msPerDay);
+    const isBirthday = dob.getMonth() === today.getMonth() && dob.getDate() === today.getDate();
+
+    // Populate
+    animateVal('r-years', y);
+    animateVal('r-months', m);
+    animateVal('r-days', d);
+
+    document.getElementById('r-total-days').textContent = fmt(totalDays);
+    document.getElementById('r-total-months').textContent = fmt(totalMonths);
+    document.getElementById('r-hours').textContent = fmt(totalHours);
+    document.getElementById('r-next-bday').textContent = isBirthday ? '🎂 Today!' : fmt(daysToNext);
+
+    // Birthday banner
+    const banner = document.getElementById('bday-banner');
+    if (isBirthday) {
+      document.getElementById('bday-strong').textContent = '🎂 Happy Birthday!';
+      document.getElementById('bday-sub').textContent = 'Today is your special day!';
+      banner.style.display = 'flex';
+    } else if (daysToNext <= 30) {
+      document.getElementById('bday-strong').textContent = `${daysToNext} days until your birthday!`;
+      document.getElementById('bday-sub').textContent = `Coming up on ${nextBday.toLocaleDateString('en-US',{month:'long',day:'numeric'})} 🎉`;
+      banner.style.display = 'flex';
+    } else {
+      banner.style.display = 'none';
+    }
+
+    // Fun facts
+    const zodiac = getZodiac(dob);
+    const season = getSeason(dob);
+    const dayOfWeek = dob.toLocaleDateString('en-US', { weekday: 'long' });
+    const facts = [
+      `You were born on a <strong>${dayOfWeek}</strong> in <strong>${season}</strong>.`,
+      `You've lived approximately <strong>${fmt(totalWeeks)} weeks</strong> or <strong>${fmt(totalMinutes)} minutes</strong>.`,
+      `You've experienced roughly <strong>${(totalDays / 365.25 * 12).toFixed(0)} full moons</strong>.`,
+      `Your zodiac sign is <strong>${zodiac}</strong> ♾️`,
+      `You've witnessed approximately <strong>${Math.floor(totalDays / 365.25 * 4)} seasons</strong> change.`,
+      daysToNext === 0 ? `🎂 It's your birthday today — you're officially <strong>${y} years old!</strong>` :
+        `Your next birthday is in <strong>${fmt(daysToNext)} days</strong> on <strong>${nextBday.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</strong> 🎉`,
+    ];
+
+    const icons = ['📅','⏱️','🌕','♈','🍂','🎉'];
+    const ff = document.getElementById('fun-facts');
+    ff.innerHTML = facts.map((f, i) =>
+      `<div class="fun-fact"><span class="fi">${icons[i]}</span><span>${f}</span></div>`
+    ).join('');
+
+    showResults();
+  }
+
+  function animateVal(id, target) {
+    const el = document.getElementById(id);
+    el.textContent = target;
+    el.classList.remove('count-up');
+    void el.offsetWidth;
+    el.classList.add('count-up');
+  }
+
+  function showResults() {
+    const r = document.getElementById('results');
+    r.classList.add('visible');
+  }
+
+  function hideResults() {
+    document.getElementById('results').classList.remove('visible');
+  }
+
+  function resetAll() {
+    document.getElementById('dob').value = '';
+    document.getElementById('err-msg').classList.remove('show');
+    hideResults();
+  }
+
+  function getZodiac(date) {
+    const m = date.getMonth() + 1;
+    const d = date.getDate();
+    if ((m==1&&d>=20)||(m==2&&d<=18)) return 'Aquarius ♒';
+    if ((m==2&&d>=19)||(m==3&&d<=20)) return 'Pisces ♓';
+    if ((m==3&&d>=21)||(m==4&&d<=19)) return 'Aries ♈';
+    if ((m==4&&d>=20)||(m==5&&d<=20)) return 'Taurus ♉';
+    if ((m==5&&d>=21)||(m==6&&d<=20)) return 'Gemini ♊';
+    if ((m==6&&d>=21)||(m==7&&d<=22)) return 'Cancer ♋';
+    if ((m==7&&d>=23)||(m==8&&d<=22)) return 'Leo ♌';
+    if ((m==8&&d>=23)||(m==9&&d<=22)) return 'Virgo ♍';
+    if ((m==9&&d>=23)||(m==10&&d<=22)) return 'Libra ♎';
+    if ((m==10&&d>=23)||(m==11&&d<=21)) return 'Scorpio ♏';
+    if ((m==11&&d>=22)||(m==12&&d<=21)) return 'Sagittarius ♐';
+    return 'Capricorn ♑';
+  }
+
+  function getSeason(date) {
+    const m = date.getMonth() + 1;
+    if (m>=3&&m<=5) return 'Spring 🌸';
+    if (m>=6&&m<=8) return 'Summer ☀️';
+    if (m>=9&&m<=11) return 'Autumn 🍂';
+    return 'Winter ❄️';
+  }
+
+  // Allow Enter to calculate
+  document.getElementById('dob').addEventListener('keydown', e => {
+    if (e.key === 'Enter') calculate();
+  });
+</script>
+</body>
+</html>
